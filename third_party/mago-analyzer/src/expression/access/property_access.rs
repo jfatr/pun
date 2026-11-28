@@ -185,11 +185,11 @@ where
             ));
         }
 
-        // PropertyFetchHandler::composeResult() reads a dynamic name that is not a constant string as mixed.
+        // PropertyFetchHandler::composeResult() reads a dynamic name that is not a constant string as mixed. A property
+        // a class that is not final lacks is ErrorType below, as on a final class: PHPStan has no reflection for it.
         if resolution_result.has_ambiguous_path
             || resolution_result.has_invalid_selector
             || resolution_result.encountered_mixed
-            || resolution_result.has_possibly_defined_property
         {
             resulting_expression_type =
                 Some(add_optional_union_type(get_mixed(), resulting_expression_type.as_ref(), context.codebase));

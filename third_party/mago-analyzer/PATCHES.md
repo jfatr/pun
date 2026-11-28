@@ -4971,8 +4971,21 @@ composeResult() reads a name that getConstantStrings() does not cover as `MixedT
 as NullsafePropertyFetchHandler returns it before reading the name. Assignments keep reading `has_invalid_path`
 alone.
 
-Not changed: on a class that is not final, the missing property is still `has_possibly_defined_property`, so the
-read stays `mixed` where PHPStan gives `ErrorType`. It was `mixed` before this patch too.
+The same holds on a class that is not final, an abstract class, an interface and an `#[AllowDynamicProperties]` class:
+PHPStan has no property reflection there either, so its read is `ErrorType` too. `resolver/property.rs` still marks
+those `has_possibly_defined_property`, which assignments and `artifacts/editor.rs` read, but the read no longer adds
+`mixed` for it; upstream read them as `mixed`. `expression/binary/null_coalesce.rs` now specifies such a failed read
+on the isset-success edge of `??` too (see "Property fetches after `??`"), keeping its ErrorType: with a nullable
+receiver (`?Open $o`), the isset reconciliation of `$o` dropped the stored fetch, and the right-hand edge's `null`
+was then its only value, so `$v = $o->missing; if ($v === null)` read as always true and `no-always-true-if` removed
+the guard (`skip_undefined_property_nullable_coalesced.php.inc`).
 
-`crates/pun-analyse/tests/fixtures/instance-property-reads` covers it against PHPStan 2.3.5, and
-`RemoveAlwaysTrueIfConditionRector/Oracle/skip_undefined_property.php.inc` covers it against Rector 2.9.2.
+Not changed: on a class with `__get` and no `@property` tag for the name, PHPStan also gives `ErrorType`, but the read
+stays `mixed` here. Mago's prelude gives `stdClass` a `__get`, so that path cannot tell a universal object crate
+(`stdClass`, Larastan's `Request` and `Optional`, `universalObjectCratesClasses`), which PHPStan reads as `mixed`, from
+any other class with `__get`.
+
+`crates/pun-analyse/tests/fixtures/instance-property-reads` and `instance-property-reads-open` cover it against
+PHPStan 2.3.5, and `RemoveAlwaysTrueIfConditionRector/Oracle/skip_undefined_property.php.inc`,
+`skip_undefined_property_open_class.php.inc` and `skip_undefined_property_nullable_coalesced.php.inc` cover it against
+Rector 2.9.2.

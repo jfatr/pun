@@ -186,6 +186,13 @@ fn instance_property_failed_reads() {
     check_in("instance-property-reads", "phpstan");
 }
 
+/// A read of a property that a class that is not final, an interface or an `#[AllowDynamicProperties]` class lacks is
+/// ErrorType too, not mixed, and a guard after a `??` on it stays; `stdClass` stays mixed.
+#[test]
+fn instance_property_failed_reads_on_open_classes() {
+    check_in("instance-property-reads-open", "phpstan");
+}
+
 #[test]
 fn static_property_increment_writes() {
     check_in("static-property-names", "phpstan-writes");
