@@ -318,7 +318,14 @@ fn ordinary_selectors_still_validate_and_actual_partial_application_keeps_its_ow
             1,
             "ordinary calls still reject integer selectors"
         );
-        assert!(result.issues.iter().any(|issue| issue.code.as_deref() == Some(IssueCode::NonExistentProperty.as_str())), "{:?}", result.issues);
+        // PropertyFetchHandler resolves a name without constant strings to no property, so `{$name}` with
+        // `$name = 123` reads `mixed` and looks up no `$123` (the oracle reports nothing on line 7).
+        assert!(
+            !result.issues.iter().any(|issue| issue.code.as_deref()
+                == Some(IssueCode::NonExistentProperty.as_str())),
+            "{:?}",
+            result.issues
+        );
         let oracle: Value = serde_json::from_str(SELECTOR_ORACLE).unwrap();
         for row in oracle["types"].as_array().unwrap() {
             let span = Span::new(

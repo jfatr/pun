@@ -434,6 +434,167 @@
    "identifier": "phpstan.dumpType",
    "message": "Dumped type: 'aa'",
    "tip": null
+  },
+  {
+   "file": "reads.php",
+   "line": 388,
+   "identifier": "phpstan.dumpType",
+   "message": "Dumped type: null",
+   "tip": null
+  },
+  {
+   "file": "reads.php",
+   "line": 389,
+   "identifier": "phpstan.dumpType",
+   "message": "Dumped type: null",
+   "tip": null
+  },
+  {
+   "file": "reads.php",
+   "line": 394,
+   "identifier": "phpstan.dumpType",
+   "message": "Dumped type: mixed",
+   "tip": null
+  },
+  {
+   "file": "reads.php",
+   "line": 406,
+   "identifier": "phpstan.dumpType",
+   "message": "Dumped type: int",
+   "tip": null
+  },
+  {
+   "file": "reads.php",
+   "line": 407,
+   "identifier": "phpstan.dumpType",
+   "message": "Dumped type: mixed",
+   "tip": null
+  },
+  {
+   "file": "reads.php",
+   "line": 408,
+   "identifier": "phpstan.dumpType",
+   "message": "Dumped type: int|string",
+   "tip": null
+  },
+  {
+   "file": "reads.php",
+   "line": 418,
+   "identifier": "phpstan.dumpType",
+   "message": "Dumped type: int",
+   "tip": null
+  },
+  {
+   "file": "reads.php",
+   "line": 427,
+   "identifier": "phpstan.dumpType",
+   "message": "Dumped type: int",
+   "tip": null
+  },
+  {
+   "file": "reads.php",
+   "line": 438,
+   "identifier": "phpstan.dumpType",
+   "message": "Dumped type: 'stdClass'&T of string (method InstancePropertyReads\\DynamicNames::classStringIntersectionRead(), argument)",
+   "tip": null
+  },
+  {
+   "file": "reads.php",
+   "line": 439,
+   "identifier": "phpstan.dumpType",
+   "message": "Dumped type: bool",
+   "tip": null
+  },
+  {
+   "file": "reads.php",
+   "line": 450,
+   "identifier": "phpstan.dumpType",
+   "message": "Dumped type: T of string (method InstancePropertyReads\\DynamicNames::unknownClassStringIntersectionRead(), argument)",
+   "tip": null
+  },
+  {
+   "file": "reads.php",
+   "line": 451,
+   "identifier": "phpstan.dumpType",
+   "message": "Dumped type: mixed",
+   "tip": null
+  },
+  {
+   "file": "reads.php",
+   "line": 462,
+   "identifier": "phpstan.dumpType",
+   "message": "Dumped type: mixed",
+   "tip": null
+  },
+  {
+   "file": "reads.php",
+   "line": 473,
+   "identifier": "phpstan.dumpType",
+   "message": "Dumped type: int|string",
+   "tip": null
+  },
+  {
+   "file": "reads.php",
+   "line": 499,
+   "identifier": "phpstan.dumpType",
+   "message": "Dumped type: 'InstancePropertyReads\\\\ReferenceBase'&T of string (method InstancePropertyReads\\ReferenceChild::parentRead(), argument)",
+   "tip": null
+  },
+  {
+   "file": "reads.php",
+   "line": 508,
+   "identifier": "phpstan.dumpType",
+   "message": "Dumped type: 'InstancePropertyReads\\\\ReferenceChild'&T of string (method InstancePropertyReads\\ReferenceChild::selfRead(), argument)",
+   "tip": null
+  },
+  {
+   "file": "reads.php",
+   "line": 517,
+   "identifier": "phpstan.dumpType",
+   "message": "Dumped type: class-string<static(InstancePropertyReads\\ReferenceChild)>&T of string (method InstancePropertyReads\\ReferenceChild::staticRead(), argument)",
+   "tip": null
+  },
+  {
+   "file": "reads.php",
+   "line": 518,
+   "identifier": "phpstan.dumpType",
+   "message": "Dumped type: mixed",
+   "tip": null
+  },
+  {
+   "file": "reads.php",
+   "line": 539,
+   "identifier": "phpstan.dumpType",
+   "message": "Dumped type: mixed",
+   "tip": null
+  },
+  {
+   "file": "reads.php",
+   "line": 548,
+   "identifier": "phpstan.dumpType",
+   "message": "Dumped type: mixed",
+   "tip": null
+  },
+  {
+   "file": "reads.php",
+   "line": 557,
+   "identifier": "phpstan.dumpType",
+   "message": "Dumped type: 'stdClass'&T of string (method InstancePropertyReads\\ReferenceChild::casingRead(), argument)",
+   "tip": null
+  },
+  {
+   "file": "reads.php",
+   "line": 558,
+   "identifier": "phpstan.dumpType",
+   "message": "Dumped type: bool",
+   "tip": null
+  },
+  {
+   "file": "reads.php",
+   "line": 571,
+   "identifier": "phpstan.dumpType",
+   "message": "Dumped type: 'InstancePropertyReads\\\\FinalReference'",
+   "tip": null
   }
  ]
 }

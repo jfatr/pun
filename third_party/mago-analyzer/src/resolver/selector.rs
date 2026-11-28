@@ -301,8 +301,3 @@ pub(crate) fn dynamic_constant_names(
 
     name_type.map(crate::observations::constant_strings)
 }
-
-/// Whether a dynamic member name has no constant strings (`dynamic_constant_names()` is empty).
-pub(crate) fn has_no_constant_name(selector: &ClassLikeMemberSelector<'_>, artifacts: &AnalysisArtifacts) -> bool {
-    dynamic_constant_names(selector, artifacts).is_some_and(|names| names.is_empty())
-}

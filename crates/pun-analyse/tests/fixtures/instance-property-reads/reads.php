@@ -372,3 +372,202 @@ final class Computed extends Magic
         $this->out = 'reached';
     }
 }
+
+final class DynamicNames
+{
+    public int $nullable = 1;
+
+    public string $other = '';
+
+    public bool $stdClass = false;
+
+    /** NullsafePropertyFetchHandler returns null on a null receiver before it reads the name. */
+    public function nullsafeOnNull(string $name): void
+    {
+        $nothing = null;
+        \PHPStan\dumpType($nothing?->{$name});
+        \PHPStan\dumpType($nothing?->$name);
+    }
+
+    public function nullsafeOnNullable(?self $names, string $name): void
+    {
+        \PHPStan\dumpType($names?->{$name});
+    }
+
+    /**
+     * BenevolentUnionType::pickFromTypes() drops a member without constant strings unless it is a string.
+     *
+     * @param __benevolent<'nullable'|int> $withInt
+     * @param __benevolent<'nullable'|string> $withString
+     * @param __benevolent<'nullable'|'other'|null> $withNull
+     */
+    public function benevolentReads($withInt, $withString, $withNull): void
+    {
+        \PHPStan\dumpType($this->$withInt);
+        \PHPStan\dumpType($this->$withString);
+        \PHPStan\dumpType($this->$withNull);
+    }
+
+    /**
+     * @template T of string
+     * @template U of T&'nullable'
+     * @param U $name
+     */
+    public function intersectionBoundRead($name): void
+    {
+        \PHPStan\dumpType($this->$name);
+    }
+
+    /**
+     * @template T of string
+     * @param T&'nullable' $name
+     */
+    public function literalIntersectionRead($name): void
+    {
+        \PHPStan\dumpType($this->$name);
+    }
+
+    /**
+     * A literal class string in a template intersection is the constant string 'stdClass'.
+     *
+     * @template T of string
+     * @param T&\stdClass::class $name
+     */
+    public function classStringIntersectionRead($name): void
+    {
+        \PHPStan\dumpType($name);
+        \PHPStan\dumpType($this->$name);
+    }
+
+    /**
+     * The `::class` of an unknown class is no member of the intersection.
+     *
+     * @template T of string
+     * @param T&\UnknownClass::class $name
+     */
+    public function unknownClassStringIntersectionRead($name): void
+    {
+        \PHPStan\dumpType($name);
+        \PHPStan\dumpType($this->$name);
+    }
+
+    /**
+     * @template T of 'nullable'
+     * @template U of T
+     * @template V of U
+     * @param V $name
+     */
+    public function threeLevelChainRead($name): void
+    {
+        \PHPStan\dumpType($this->$name);
+    }
+
+    /**
+     * @template T of 'nullable'|'other'
+     * @template U of T
+     * @template V of U
+     * @param V $name
+     */
+    public function threeLevelUnionChainRead($name): void
+    {
+        \PHPStan\dumpType($this->$name);
+    }
+}
+
+class ReferenceBase
+{
+    public int $ReferenceBase = 1;
+}
+
+/**
+ * Members of a template intersection: `parent::class` and `self::class` are literal class strings and a class name
+ * takes its declared casing. `static::class` gives no constant string in a class that is not final, as PHPStan reads
+ * it as `class-string<static>`.
+ */
+class ReferenceChild extends ReferenceBase
+{
+    public bool $stdClass = false;
+
+    public float $stdclass = 1.0;
+
+    /**
+     * @template T of string
+     * @param T&parent::class $name
+     */
+    public function parentRead($name): void
+    {
+        \PHPStan\dumpType($name);
+    }
+
+    /**
+     * @template T of string
+     * @param T&self::class $name
+     */
+    public function selfRead($name): void
+    {
+        \PHPStan\dumpType($name);
+    }
+
+    /**
+     * @template T of string
+     * @param T&static::class $name
+     */
+    public function staticRead($name): void
+    {
+        \PHPStan\dumpType($name);
+        \PHPStan\dumpType($this->$name);
+    }
+
+    /**
+     * @template T of string
+     * @param T&static::class $name
+     * @return class-string
+     */
+    public function staticClassString($name): string
+    {
+        return $name;
+    }
+
+    /**
+     * BenevolentUnionType::pickFromTypes() keeps the class string, which has no constant string.
+     *
+     * @template T
+     * @param __benevolent<'stdClass'|(T&static::class)> $name
+     */
+    public function benevolentStaticRead($name): void
+    {
+        \PHPStan\dumpType($this->$name);
+    }
+
+    /**
+     * @template T of string
+     * @param T&static::class $name
+     */
+    final public function finalMethodRead($name): void
+    {
+        \PHPStan\dumpType($this->$name);
+    }
+
+    /**
+     * @template T of string
+     * @param T&\stdclass::class $name
+     */
+    public function casingRead($name): void
+    {
+        \PHPStan\dumpType($name);
+        \PHPStan\dumpType($this->$name);
+    }
+}
+
+final class FinalReference
+{
+    /**
+     * A plain `static::class` in a final class is the class's constant string.
+     *
+     * @param static::class $name
+     */
+    public function plainStaticRead($name): void
+    {
+        \PHPStan\dumpType($name);
+    }
+}

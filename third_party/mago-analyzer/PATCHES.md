@@ -4964,15 +4964,23 @@ type with no `null` added, as PHPStan does. A nullsafe or null receiver still ad
 
 `resolver/property.rs` marks with `has_invalid_selector` a dynamic selector whose own type, before the string
 coercion `resolve_member_selector()` applies, has no constant strings by `observations.rs`'s `constant_strings()`
-(`resolver/selector.rs`'s `has_no_constant_name()`)
+(`resolver/selector.rs`'s `dynamic_constant_names()` is empty)
 (`$this->$n` with `$n = 1`, `'name'|null`, a template bounded by `'name'|null`, or a template bounded by a template
 bounded by `'name'`), and the read adds `mixed` for it:
 composeResult() reads a name that getConstantStrings() does not cover as `MixedType`. A nullsafe fetch on a receiver that is only `null` stays `null`,
 as NullsafePropertyFetchHandler returns it before reading the name. Assignments keep reading `has_invalid_path`
 alone.
 
+A read now resolves a dynamic name only through those constant strings (`dynamic_constant_names()`), as
+`resolver/method.rs` already calls one: `__benevolent<'name'|int>` reads `name`, `U of T&'name'` and `T&'name'` read
+`name`, and `T&Foo::class` reads `$Foo`, where the coerced selector cast `int` to a string, lost the intersection
+member, and read `mixed`. Assignments keep the coerced selector. A nullsafe fetch on a receiver that is only `null`
+returns `null` before the name resolves, so `$null?->{$string}` is `null`, not `mixed`.
+
 Not changed: on a class that is not final, the missing property is still `has_possibly_defined_property`, so the
-read stays `mixed` where PHPStan gives `ErrorType`. It was `mixed` before this patch too.
+read stays `mixed` where PHPStan gives `ErrorType`. It was `mixed` before this patch too. Pun's AccessPropertiesRule
+port (`crates/pun-analyse/src/rules/types/access.rs`) reports `property.notFound` only for an identifier name, while
+PHPStan also reports it for each constant string of a dynamic one.
 
 `crates/pun-analyse/tests/fixtures/instance-property-reads` covers it against PHPStan 2.3.5, and
 `RemoveAlwaysTrueIfConditionRector/Oracle/skip_undefined_property.php.inc` covers it against Rector 2.9.2.

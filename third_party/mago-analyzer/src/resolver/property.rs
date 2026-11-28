@@ -144,11 +144,32 @@ where
     // PropertyFetchHandler::composeResult() reads a dynamic name without constant strings as mixed. A nullsafe fetch on
     // a null receiver is null before its name is read (NullsafePropertyFetchHandler).
     let reads_name = !(is_null_safe && is_all_null);
-    if reads_name && crate::resolver::selector::has_no_constant_name(property_selector, artifacts) {
+    if !for_assignment && !reads_name {
+        result.encountered_null = true;
+
+        return Ok(result);
+    }
+
+    // A read resolves a dynamic name only through getConstantStrings(), which follows benevolent unions, template
+    // bounds and intersections (`T&'name'`, `T&Foo::class`) that the coerced selector loses.
+    let constant_names = if for_assignment {
+        None
+    } else {
+        crate::resolver::selector::dynamic_constant_names(property_selector, artifacts)
+    };
+    if constant_names.as_ref().is_some_and(Vec::is_empty) {
         result.has_invalid_selector = true;
     }
 
     let mut property_names = Vec::new();
+    let selectors = match constant_names {
+        Some(names) => {
+            property_names.extend(names.iter().map(|name| concat_word!("$", name)));
+            Vec::new()
+        }
+        None => selectors,
+    };
+
     for selector in selectors {
         if selector.is_dynamic() {
             result.has_ambiguous_path = true;
