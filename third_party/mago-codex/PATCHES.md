@@ -1579,9 +1579,13 @@ literal-origin callable string its own id (`callable-string&literal-string`); it
 
 ## `'0'` beside a callable string
 
-`ttype/combiner.rs` `combine_string_scalars()`: `'0'` joins a truthy string only when the string is not callable.
+`ttype/combiner.rs` `combine_string_scalars()`: `'0'` joins a string only when it has an explicit non-falsy accessory
+(`has_non_falsy_accessory()`).
 [`TypeCombinator::compareTypesInUnion()`](https://github.com/phpstan/phpstan-src/blob/95d9e8b0578ebf75439a3744a845ef25417028fa/src/Type/TypeCombinator.php)
-absorbs `'0'` only by dropping an explicit `non-falsy-string` accessory (`downgradeNonFalsyStringToNonEmpty()`), and a
-callable string is truthy without one. `callable-string|'0'`, also after `is_callable()` on a `string`, was
+absorbs `'0'` only by dropping that accessory (`downgradeNonFalsyStringToNonEmpty()`), and a callable string is truthy
+without one. `callable-string|'0'`, also after `is_callable()` on a `string` or `is_string()` on a `callable`, was
 `callable-string`; it is `'0'|callable-string`, as the `''` branch above already kept `''|callable-string`.
+`callable-string&non-empty-string|'0'` keeps both members, and `callable-string&non-falsy-string|'0'` is
+`callable-string`: the callable string falls back to its implied guarantees, as PHPStan describes it without the
+non-empty-string the downgrade adds.
 `crates/pun-analyse/tests/callable_string_zero.rs` covers it against PHPStan 2.3.5.

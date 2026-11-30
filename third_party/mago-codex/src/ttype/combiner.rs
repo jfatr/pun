@@ -1815,8 +1815,15 @@ fn combine_string_scalars(left: TString, right: TString, codebase: &CodebaseMeta
             }
             // Pun: PHPStan absorbs `'0'` only by dropping an explicit non-falsy-string accessory
             // (`TypeCombinator::downgradeNonFalsyStringToNonEmpty()`); a callable string is truthy without one.
-            if value == b"0" && other.get_known_literal_value().is_none() && other.is_truthy() && !other.is_callable {
-                other.is_truthy = false;
+            // `callable-string&non-falsy-string|'0'` is `callable-string`: the callable string keeps its implied
+            // guarantees, and PHPStan describes it without the non-empty-string the downgrade adds.
+            if value == b"0" && other.get_known_literal_value().is_none() && other.has_non_falsy_accessory() {
+                if other.is_callable {
+                    other.is_truthy_implied = true;
+                    other.is_non_empty_implied = true;
+                } else {
+                    other.is_truthy = false;
+                }
                 other.is_non_empty = true;
                 return Some(other);
             }
